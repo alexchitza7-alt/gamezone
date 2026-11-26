@@ -7,68 +7,66 @@
 <title>GameZone | Mini Games Arcade</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;background:#0b1020;color:white;
- font-family:Arial,sans-serif;
-}
-header{
- padding:25px 7%;display:flex;justify-content:space-between;
- align-items:center;background:#111a30;
- border-bottom:1px solid #263451;
-}
+body{margin:0;background:#0b1020;color:white;font-family:Arial,sans-serif}
+header{padding:22px 7%;display:flex;justify-content:space-between;align-items:center;background:#111a30;border-bottom:1px solid #263451;gap:15px;flex-wrap:wrap}
 .logo{font-size:27px;font-weight:bold;color:#62e6ff}
 header span{color:#aab7d0}
+.settings{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+select{background:#151f36;color:white;border:1px solid #33415e;padding:10px;border-radius:9px}
 .hero{text-align:center;padding:65px 20px 35px}
 .hero h1{font-size:45px;margin:0 0 15px}
 .hero p{color:#aab7d0;font-size:17px}
-.search{
- padding:14px;width:min(90%,400px);border-radius:12px;
- border:1px solid #33415e;background:#151f36;
- color:white;font-size:16px;margin-top:20px;
-}
-.games{
- display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
- gap:22px;padding:30px 7%;
-}
-.card{
- background:#151f36;border:1px solid #293956;
- border-radius:18px;padding:25px;text-align:center;
- transition:.2s;
-}
+.search{padding:14px;width:min(90%,400px);border-radius:12px;border:1px solid #33415e;background:#151f36;color:white;font-size:16px;margin-top:20px}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px;padding:30px 7%}
+.card{background:#151f36;border:1px solid #293956;border-radius:18px;padding:25px;text-align:center;transition:.2s}
 .card:hover{transform:translateY(-6px);border-color:#62e6ff}
 .emoji{font-size:55px}
 .card h2{margin:15px 0 8px}
 .card p{color:#aab7d0}
-button{
- background:#62e6ff;color:#07101c;border:0;
- padding:12px 22px;border-radius:10px;
- font-weight:bold;cursor:pointer;font-size:15px;
-}
+button{background:#62e6ff;color:#07101c;border:0;padding:12px 22px;border-radius:10px;font-weight:bold;cursor:pointer;font-size:15px;touch-action:manipulation}
 button:hover{background:#9af0ff}
-#gameArea{
- display:none;text-align:center;padding:30px 15px;
- min-height:400px;
-}
+#gameArea{display:none;text-align:center;padding:30px 15px;min-height:400px}
 #gameArea h2{font-size:28px}
-canvas{
- background:#050a15;border:2px solid #62e6ff;
- border-radius:12px;max-width:100%;
-}
+canvas{background:#050a15;border:2px solid #62e6ff;border-radius:12px;max-width:100%;touch-action:none}
 .gameButtons{display:flex;justify-content:center;gap:10px;margin:15px;flex-wrap:wrap}
 #gameContent{margin:20px auto;max-width:600px}
-.tile{
- width:65px;height:65px;margin:5px;font-size:25px;
- border-radius:10px;background:#263956;color:white;
-}
+.tile{width:65px;height:65px;margin:5px;font-size:25px;border-radius:10px;background:#263956;color:white;padding:0}
 #status{color:#62e6ff;font-size:20px;margin:15px}
+#touchControls{display:none;margin:15px auto;max-width:230px;grid-template-columns:repeat(3,65px);gap:7px;justify-content:center}
+#touchControls button{height:55px;padding:5px;font-size:22px}
 footer{text-align:center;color:#8291ad;padding:30px}
+body.mobile-mode .games{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:20px 4%}
+body.mobile-mode .card{padding:15px 8px}
+body.mobile-mode .card h2{font-size:18px}
+body.mobile-mode .emoji{font-size:40px}
+body.mobile-mode .hero{padding:40px 12px 20px}
+body.mobile-mode .hero h1{font-size:30px}
+body.mobile-mode header{padding:15px 4%}
+body.mobile-mode #touchControls{display:grid}
+body.laptop-mode .games{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+@media(max-width:550px){
+ header{justify-content:center;text-align:center}
+ .hero h1{font-size:32px}
+ .games{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:20px 4%}
+ .card{padding:15px 8px}
+ .card h2{font-size:18px}
+ .emoji{font-size:40px}
+ .card button{padding:10px;font-size:13px}
+}
 </style>
 </head>
 <body>
 
 <header>
  <div class="logo">🎮 GAMEZONE</div>
- <span>YOUR MINI GAMES ARCADE</span>
+ <div class="settings">
+  <span>Device:</span>
+  <select id="devicePreference" onchange="setDevice(this.value)">
+   <option value="auto">Auto detect</option>
+   <option value="laptop">Laptop / Desktop</option>
+   <option value="mobile">Mobile</option>
+  </select>
+ </div>
 </header>
 
 <section class="hero">
@@ -78,49 +76,22 @@ footer{text-align:center;color:#8291ad;padding:30px}
 </section>
 
 <section class="games" id="games">
-
-<div class="card" data-name="snake">
- <div class="emoji">🐍</div>
- <h2>Snake</h2><p>Eat food and grow longer!</p>
- <button onclick="startGame('snake')">PLAY NOW</button>
-</div>
-
-<div class="card" data-name="tic tac toe">
- <div class="emoji">❌</div>
- <h2>Tic-Tac-Toe</h2><p>Beat the computer!</p>
- <button onclick="startGame('tic')">PLAY NOW</button>
-</div>
-
-<div class="card" data-name="memory">
- <div class="emoji">🧠</div>
- <h2>Memory Match</h2><p>Find matching pairs!</p>
- <button onclick="startGame('memory')">PLAY NOW</button>
-</div>
-
-<div class="card" data-name="breakout">
- <div class="emoji">🧱</div>
- <h2>Breakout</h2><p>Break all the bricks!</p>
- <button onclick="startGame('breakout')">PLAY NOW</button>
-</div>
-
-<div class="card" data-name="reaction">
- <div class="emoji">⚡</div>
- <h2>Reaction Test</h2><p>Test how fast you react!</p>
- <button onclick="startGame('reaction')">PLAY NOW</button>
-</div>
-
-<div class="card" data-name="clicker">
- <div class="emoji">👆</div>
- <h2>Click Challenge</h2><p>How many clicks in 10 seconds?</p>
- <button onclick="startGame('clicker')">PLAY NOW</button>
-</div>
-
+ <div class="card" data-name="snake"><div class="emoji">🐍</div><h2>Snake</h2><p>Eat food and grow longer!</p><button onclick="startGame('snake')">PLAY NOW</button></div>
+ <div class="card" data-name="tic tac toe"><div class="emoji">❌</div><h2>Tic-Tac-Toe</h2><p>Beat the computer!</p><button onclick="startGame('tic')">PLAY NOW</button></div>
+ <div class="card" data-name="memory"><div class="emoji">🧠</div><h2>Memory Match</h2><p>Find matching pairs!</p><button onclick="startGame('memory')">PLAY NOW</button></div>
+ <div class="card" data-name="breakout"><div class="emoji">🧱</div><h2>Breakout</h2><p>Break all the bricks!</p><button onclick="startGame('breakout')">PLAY NOW</button></div>
+ <div class="card" data-name="reaction"><div class="emoji">⚡</div><h2>Reaction Test</h2><p>Test how fast you react!</p><button onclick="startGame('reaction')">PLAY NOW</button></div>
+ <div class="card" data-name="clicker"><div class="emoji">👆</div><h2>Click Challenge</h2><p>How many clicks in 10 seconds?</p><button onclick="startGame('clicker')">PLAY NOW</button></div>
 </section>
 
 <section id="gameArea">
  <h2 id="gameTitle">Game</h2>
  <div id="status">Ready?</div>
  <div id="gameContent"></div>
+ <div id="touchControls">
+  <span></span><button onclick="moveSnake(0,-1)">▲</button><span></span>
+  <button onclick="moveSnake(-1,0)">◀</button><button onclick="moveSnake(0,1)">▼</button><button onclick="moveSnake(1,0)">▶</button>
+ </div>
  <div class="gameButtons">
   <button onclick="startGame(currentGame)">🔄 Restart</button>
   <button onclick="goHome()">🏠 Back to games</button>
@@ -131,6 +102,24 @@ footer{text-align:center;color:#8291ad;padding:30px}
 
 <script>
 let currentGame="",timer=null,cleanup=null;
+let snakeDirection={x:1,y:0},snakeNext={x:1,y:0},breakoutPaddle=190;
+let deviceMode="auto";
+
+function setDevice(mode){
+ deviceMode=mode;
+ document.body.classList.remove("mobile-mode","laptop-mode");
+ if(mode==="mobile")document.body.classList.add("mobile-mode");
+ if(mode==="laptop")document.body.classList.add("laptop-mode");
+ if(mode==="auto" && window.innerWidth<=700)document.body.classList.add("mobile-mode");
+ try{localStorage.setItem("gamezone-device",mode)}catch(e){}
+}
+try{
+ const saved=localStorage.getItem("gamezone-device");
+ if(saved){deviceMode=saved;document.getElementById("devicePreference").value=saved;}
+}catch(e){}
+setDevice(deviceMode);
+window.addEventListener("resize",()=>{if(deviceMode==="auto")setDevice("auto")});
+
 function filterGames(){
  let q=document.getElementById("search").value.toLowerCase();
  document.querySelectorAll(".card").forEach(c=>{
@@ -138,16 +127,16 @@ function filterGames(){
  });
 }
 function stopGame(){
- clearInterval(timer);
+ clearInterval(timer);clearTimeout(timer);
  if(cleanup)cleanup();
  cleanup=null;
 }
 function startGame(g){
- stopGame();
- currentGame=g;
+ stopGame();currentGame=g;
  document.getElementById("games").style.display="none";
  document.querySelector(".hero").style.display="none";
  document.getElementById("gameArea").style.display="block";
+ document.getElementById("touchControls").style.display="none";
  let titles={snake:"🐍 Snake",tic:"❌ Tic-Tac-Toe",memory:"🧠 Memory Match",breakout:"🧱 Breakout",reaction:"⚡ Reaction Test",clicker:"👆 Click Challenge"};
  document.getElementById("gameTitle").textContent=titles[g];
  document.getElementById("gameContent").innerHTML="";
@@ -164,18 +153,25 @@ function goHome(){
  document.getElementById("gameArea").style.display="none";
  document.getElementById("games").style.display="grid";
  document.querySelector(".hero").style.display="block";
+ document.getElementById("touchControls").style.display="none";
+}
+function moveSnake(x,y){
+ if(currentGame!=="snake")return;
+ if(x===-snakeDirection.x&&y===-snakeDirection.y)return;
+ snakeNext={x,y};
 }
 function snake(){
- let c=document.createElement("canvas");
- c.width=400;c.height=400;
+ let c=document.createElement("canvas");c.width=400;c.height=400;
  document.getElementById("gameContent").append(c);
- let ctx=c.getContext("2d"),s=[{x:10,y:10}],food={x:15,y:15},d={x:1,y:0},next=d,score=0,over=false;
+ document.getElementById("touchControls").style.display="grid";
+ let ctx=c.getContext("2d"),s=[{x:10,y:10}],food={x:15,y:15},score=0,over=false;
+ snakeDirection={x:1,y:0};snakeNext={x:1,y:0};
  function place(){food={x:Math.floor(Math.random()*20),y:Math.floor(Math.random()*20)}}
  function draw(){
  if(over)return;
- d=next;
- let h={x:s[0].x+d.x,y:s[0].y+d.y};
- if(h.x<0||h.x>=20||h.y<0||h.y>=20||s.some(p=>p.x===h.x&&p.y===h.y)){over=true;document.getElementById("status").textContent="Game over! Score: "+score;return}
+ snakeDirection=snakeNext;
+ let h={x:s[0].x+snakeDirection.x,y:s[0].y+snakeDirection.y};
+ if(h.x<0||h.x>=20||h.y<0||h.y>=20||s.some(p=>p.x===h.x&&p.y===h.y)){over=true;stopGame();document.getElementById("status").textContent="Game over! Score: "+score;return}
  s.unshift(h);
  if(h.x===food.x&&h.y===food.y){score++;place()}else s.pop();
  ctx.fillStyle="#050a15";ctx.fillRect(0,0,400,400);
@@ -185,23 +181,22 @@ function snake(){
  }
  function key(e){
  let k=e.key;
- if(k==="ArrowUp"&&d.y!==1)next={x:0,y:-1};
- if(k==="ArrowDown"&&d.y!==-1)next={x:0,y:1};
- if(k==="ArrowLeft"&&d.x!==1)next={x:-1,y:0};
- if(k==="ArrowRight"&&d.x!==-1)next={x:1,y:0};
+ if(k.startsWith("Arrow"))e.preventDefault();
+ if(k==="ArrowUp")moveSnake(0,-1);
+ if(k==="ArrowDown")moveSnake(0,1);
+ if(k==="ArrowLeft")moveSnake(-1,0);
+ if(k==="ArrowRight")moveSnake(1,0);
  }
  document.addEventListener("keydown",key);
  cleanup=()=>document.removeEventListener("keydown",key);
  timer=setInterval(draw,130);
 }
 function tic(){
- let board=Array(9).fill("");
- let content=document.getElementById("gameContent");
+ let board=Array(9).fill(""),content=document.getElementById("gameContent");
  function render(){
  content.innerHTML="";
  board.forEach((v,i)=>{
- let b=document.createElement("button");
- b.className="tile";b.textContent=v;
+ let b=document.createElement("button");b.className="tile";b.textContent=v;
  b.onclick=()=>move(i);content.append(b);
  if(i%3===2)content.append(document.createElement("br"));
  });
@@ -249,6 +244,15 @@ function breakout(){
  let keys={};
  function key(e){keys[e.key]=e.type==="keydown"}
  document.addEventListener("keydown",key);document.addEventListener("keyup",key);
+ let dragging=false;
+ function pointer(e){
+ let rect=c.getBoundingClientRect();
+ p=Math.max(0,Math.min(380,(e.clientX-rect.left)*(480/rect.width)-50));
+ }
+ c.addEventListener("pointerdown",e=>{dragging=true;pointer(e)});
+ c.addEventListener("pointermove",e=>{if(dragging)pointer(e)});
+ c.addEventListener("pointerup",()=>dragging=false);
+ c.addEventListener("pointercancel",()=>dragging=false);
  cleanup=()=>{document.removeEventListener("keydown",key);document.removeEventListener("keyup",key)};
  function frame(){
  x+=dx;y+=dy;
@@ -269,8 +273,7 @@ function breakout(){
 }
 function reaction(){
  let content=document.getElementById("gameContent"),b=document.createElement("button"),ready=false,start=0,ended=false;
- b.style.padding="35px";b.textContent="Click to start";
- content.append(b);
+ b.style.padding="35px";b.textContent="Click to start";content.append(b);
  b.onclick=()=>{
  if(ended)return;
  if(!ready){ready=true;b.disabled=true;b.textContent="Wait for green...";b.style.background="#ff5577";
@@ -282,15 +285,15 @@ function reaction(){
 }
 function clicker(){
  let content=document.getElementById("gameContent"),b=document.createElement("button"),count=0,left=10,playing=false;
- b.textContent="START CLICKING!";
+ b.textContent="START CLICKING!";content.append(b);
  b.onclick=()=>{
  if(!playing){
  playing=true;count=0;left=10;b.textContent="CLICK ME!";
  timer=setInterval(()=>{left--;document.getElementById("status").textContent="Time: "+left+" seconds | Clicks: "+count;if(left<=0){stopGame();playing=false;b.disabled=true;b.textContent="Finished!";document.getElementById("status").textContent="Final score: "+count+" clicks!"}},1000);
  }else count++;
  };
- content.append(b);
 }
 </script>
 </body>
 </html>
+
