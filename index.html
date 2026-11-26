@@ -1,0 +1,296 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GameZone | Mini Games Arcade</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#0b1020;color:white;
+ font-family:Arial,sans-serif;
+}
+header{
+ padding:25px 7%;display:flex;justify-content:space-between;
+ align-items:center;background:#111a30;
+ border-bottom:1px solid #263451;
+}
+.logo{font-size:27px;font-weight:bold;color:#62e6ff}
+header span{color:#aab7d0}
+.hero{text-align:center;padding:65px 20px 35px}
+.hero h1{font-size:45px;margin:0 0 15px}
+.hero p{color:#aab7d0;font-size:17px}
+.search{
+ padding:14px;width:min(90%,400px);border-radius:12px;
+ border:1px solid #33415e;background:#151f36;
+ color:white;font-size:16px;margin-top:20px;
+}
+.games{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+ gap:22px;padding:30px 7%;
+}
+.card{
+ background:#151f36;border:1px solid #293956;
+ border-radius:18px;padding:25px;text-align:center;
+ transition:.2s;
+}
+.card:hover{transform:translateY(-6px);border-color:#62e6ff}
+.emoji{font-size:55px}
+.card h2{margin:15px 0 8px}
+.card p{color:#aab7d0}
+button{
+ background:#62e6ff;color:#07101c;border:0;
+ padding:12px 22px;border-radius:10px;
+ font-weight:bold;cursor:pointer;font-size:15px;
+}
+button:hover{background:#9af0ff}
+#gameArea{
+ display:none;text-align:center;padding:30px 15px;
+ min-height:400px;
+}
+#gameArea h2{font-size:28px}
+canvas{
+ background:#050a15;border:2px solid #62e6ff;
+ border-radius:12px;max-width:100%;
+}
+.gameButtons{display:flex;justify-content:center;gap:10px;margin:15px;flex-wrap:wrap}
+#gameContent{margin:20px auto;max-width:600px}
+.tile{
+ width:65px;height:65px;margin:5px;font-size:25px;
+ border-radius:10px;background:#263956;color:white;
+}
+#status{color:#62e6ff;font-size:20px;margin:15px}
+footer{text-align:center;color:#8291ad;padding:30px}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">🎮 GAMEZONE</div>
+ <span>YOUR MINI GAMES ARCADE</span>
+</header>
+
+<section class="hero">
+ <h1>PLAY. HAVE FUN. REPEAT.</h1>
+ <p>Discover fun mini-games and challenge yourself!</p>
+ <input class="search" id="search" placeholder="🔎 Search games..." oninput="filterGames()">
+</section>
+
+<section class="games" id="games">
+
+<div class="card" data-name="snake">
+ <div class="emoji">🐍</div>
+ <h2>Snake</h2><p>Eat food and grow longer!</p>
+ <button onclick="startGame('snake')">PLAY NOW</button>
+</div>
+
+<div class="card" data-name="tic tac toe">
+ <div class="emoji">❌</div>
+ <h2>Tic-Tac-Toe</h2><p>Beat the computer!</p>
+ <button onclick="startGame('tic')">PLAY NOW</button>
+</div>
+
+<div class="card" data-name="memory">
+ <div class="emoji">🧠</div>
+ <h2>Memory Match</h2><p>Find matching pairs!</p>
+ <button onclick="startGame('memory')">PLAY NOW</button>
+</div>
+
+<div class="card" data-name="breakout">
+ <div class="emoji">🧱</div>
+ <h2>Breakout</h2><p>Break all the bricks!</p>
+ <button onclick="startGame('breakout')">PLAY NOW</button>
+</div>
+
+<div class="card" data-name="reaction">
+ <div class="emoji">⚡</div>
+ <h2>Reaction Test</h2><p>Test how fast you react!</p>
+ <button onclick="startGame('reaction')">PLAY NOW</button>
+</div>
+
+<div class="card" data-name="clicker">
+ <div class="emoji">👆</div>
+ <h2>Click Challenge</h2><p>How many clicks in 10 seconds?</p>
+ <button onclick="startGame('clicker')">PLAY NOW</button>
+</div>
+
+</section>
+
+<section id="gameArea">
+ <h2 id="gameTitle">Game</h2>
+ <div id="status">Ready?</div>
+ <div id="gameContent"></div>
+ <div class="gameButtons">
+  <button onclick="startGame(currentGame)">🔄 Restart</button>
+  <button onclick="goHome()">🏠 Back to games</button>
+ </div>
+</section>
+
+<footer>🎮 GAMEZONE — Made for gamers, by gamers.</footer>
+
+<script>
+let currentGame="",timer=null,cleanup=null;
+function filterGames(){
+ let q=document.getElementById("search").value.toLowerCase();
+ document.querySelectorAll(".card").forEach(c=>{
+ c.style.display=c.dataset.name.includes(q)?"block":"none";
+ });
+}
+function stopGame(){
+ clearInterval(timer);
+ if(cleanup)cleanup();
+ cleanup=null;
+}
+function startGame(g){
+ stopGame();
+ currentGame=g;
+ document.getElementById("games").style.display="none";
+ document.querySelector(".hero").style.display="none";
+ document.getElementById("gameArea").style.display="block";
+ let titles={snake:"🐍 Snake",tic:"❌ Tic-Tac-Toe",memory:"🧠 Memory Match",breakout:"🧱 Breakout",reaction:"⚡ Reaction Test",clicker:"👆 Click Challenge"};
+ document.getElementById("gameTitle").textContent=titles[g];
+ document.getElementById("gameContent").innerHTML="";
+ document.getElementById("status").textContent="Good luck!";
+ if(g==="snake")snake();
+ if(g==="tic")tic();
+ if(g==="memory")memory();
+ if(g==="breakout")breakout();
+ if(g==="reaction")reaction();
+ if(g==="clicker")clicker();
+}
+function goHome(){
+ stopGame();
+ document.getElementById("gameArea").style.display="none";
+ document.getElementById("games").style.display="grid";
+ document.querySelector(".hero").style.display="block";
+}
+function snake(){
+ let c=document.createElement("canvas");
+ c.width=400;c.height=400;
+ document.getElementById("gameContent").append(c);
+ let ctx=c.getContext("2d"),s=[{x:10,y:10}],food={x:15,y:15},d={x:1,y:0},next=d,score=0,over=false;
+ function place(){food={x:Math.floor(Math.random()*20),y:Math.floor(Math.random()*20)}}
+ function draw(){
+ if(over)return;
+ d=next;
+ let h={x:s[0].x+d.x,y:s[0].y+d.y};
+ if(h.x<0||h.x>=20||h.y<0||h.y>=20||s.some(p=>p.x===h.x&&p.y===h.y)){over=true;document.getElementById("status").textContent="Game over! Score: "+score;return}
+ s.unshift(h);
+ if(h.x===food.x&&h.y===food.y){score++;place()}else s.pop();
+ ctx.fillStyle="#050a15";ctx.fillRect(0,0,400,400);
+ ctx.fillStyle="#62e6ff";s.forEach(p=>ctx.fillRect(p.x*20,p.y*20,18,18));
+ ctx.fillStyle="#ff5577";ctx.fillRect(food.x*20,food.y*20,18,18);
+ document.getElementById("status").textContent="Score: "+score;
+ }
+ function key(e){
+ let k=e.key;
+ if(k==="ArrowUp"&&d.y!==1)next={x:0,y:-1};
+ if(k==="ArrowDown"&&d.y!==-1)next={x:0,y:1};
+ if(k==="ArrowLeft"&&d.x!==1)next={x:-1,y:0};
+ if(k==="ArrowRight"&&d.x!==-1)next={x:1,y:0};
+ }
+ document.addEventListener("keydown",key);
+ cleanup=()=>document.removeEventListener("keydown",key);
+ timer=setInterval(draw,130);
+}
+function tic(){
+ let board=Array(9).fill("");
+ let content=document.getElementById("gameContent");
+ function render(){
+ content.innerHTML="";
+ board.forEach((v,i)=>{
+ let b=document.createElement("button");
+ b.className="tile";b.textContent=v;
+ b.onclick=()=>move(i);content.append(b);
+ if(i%3===2)content.append(document.createElement("br"));
+ });
+ }
+ function win(p){return [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]].some(a=>a.every(i=>board[i]===p))}
+ function move(i){
+ if(board[i]||win("X")||win("O")||board.every(Boolean))return;
+ board[i]="X";
+ if(win("X"))document.getElementById("status").textContent="You win!";
+ else if(board.every(Boolean))document.getElementById("status").textContent="It's a draw!";
+ else{
+ let available=board.map((v,i)=>v?null:i).filter(v=>v!==null);
+ board[available[Math.floor(Math.random()*available.length)]]="O";
+ if(win("O"))document.getElementById("status").textContent="Computer wins!";
+ else if(board.every(Boolean))document.getElementById("status").textContent="It's a draw!";
+ }
+ render();
+ }
+ render();
+}
+function memory(){
+ let values=["🍕","🚀","🐱","⚽","🎮","🌟","🍕","🚀","🐱","⚽","🎮","🌟"].sort(()=>Math.random()-.5);
+ let open=[],matched=0,locked=false,content=document.getElementById("gameContent");
+ values.forEach((v,i)=>{
+ let b=document.createElement("button");b.className="tile";b.textContent="?";
+ b.onclick=()=>{
+ if(locked||open.some(x=>x.i===i)||b.dataset.done)return;
+ b.textContent=v;open.push({i,b});
+ if(open.length===2){
+ locked=true;
+ if(values[open[0].i]===values[open[1].i]){
+ open.forEach(x=>x.b.dataset.done="1");matched+=2;open=[];locked=false;
+ if(matched===12)document.getElementById("status").textContent="You found them all! 🎉";
+ }else timer=setTimeout(()=>{open.forEach(x=>x.b.textContent="?");open=[];locked=false},800);
+ }
+ };
+ content.append(b);
+ });
+}
+function breakout(){
+ let c=document.createElement("canvas");c.width=480;c.height=360;
+ document.getElementById("gameContent").append(c);
+ let ctx=c.getContext("2d"),x=240,y=300,dx=3,dy=-3,p=190,bricks=[];
+ for(let r=0;r<4;r++)for(let i=0;i<7;i++)bricks.push({x:12+i*65,y:35+r*27,alive:true});
+ let keys={};
+ function key(e){keys[e.key]=e.type==="keydown"}
+ document.addEventListener("keydown",key);document.addEventListener("keyup",key);
+ cleanup=()=>{document.removeEventListener("keydown",key);document.removeEventListener("keyup",key)};
+ function frame(){
+ x+=dx;y+=dy;
+ if(x<8||x>472)dx=-dx;if(y<8)dy=-dy;
+ if(x>p&&x<p+100&&y>325&&dy>0)dy=-Math.abs(dy);
+ if(keys.ArrowLeft)p=Math.max(0,p-6);
+ if(keys.ArrowRight)p=Math.min(380,p+6);
+ if(y>360){stopGame();document.getElementById("status").textContent="Game over! Restart to play again.";return}
+ ctx.fillStyle="#050a15";ctx.fillRect(0,0,480,360);
+ bricks.forEach(b=>{if(b.alive){ctx.fillStyle="#62e6ff";ctx.fillRect(b.x,b.y,55,17);if(x>b.x&&x<b.x+55&&y>b.y&&y<b.y+17){b.alive=false;dy=-dy}}});
+ ctx.fillStyle="white";ctx.fillRect(p,335,100,10);
+ ctx.beginPath();ctx.arc(x,y,7,0,Math.PI*2);ctx.fill();
+ let left=bricks.filter(b=>b.alive).length;
+ document.getElementById("status").textContent="Bricks remaining: "+left;
+ if(!left){stopGame();document.getElementById("status").textContent="YOU WIN! 🎉"}
+ }
+ timer=setInterval(frame,16);
+}
+function reaction(){
+ let content=document.getElementById("gameContent"),b=document.createElement("button"),ready=false,start=0,ended=false;
+ b.style.padding="35px";b.textContent="Click to start";
+ content.append(b);
+ b.onclick=()=>{
+ if(ended)return;
+ if(!ready){ready=true;b.disabled=true;b.textContent="Wait for green...";b.style.background="#ff5577";
+ let delay=1500+Math.random()*3000;
+ timer=setTimeout(()=>{start=Date.now();b.disabled=false;b.textContent="CLICK NOW!";b.style.background="#54e68b"},delay);
+ }else if(start){ended=true;document.getElementById("status").textContent="Your reaction time: "+(Date.now()-start)+" ms";b.disabled=true}
+ else{clearTimeout(timer);ready=false;b.disabled=false;b.textContent="Too early! Try again";b.style.background="#62e6ff"}
+ };
+}
+function clicker(){
+ let content=document.getElementById("gameContent"),b=document.createElement("button"),count=0,left=10,playing=false;
+ b.textContent="START CLICKING!";
+ b.onclick=()=>{
+ if(!playing){
+ playing=true;count=0;left=10;b.textContent="CLICK ME!";
+ timer=setInterval(()=>{left--;document.getElementById("status").textContent="Time: "+left+" seconds | Clicks: "+count;if(left<=0){stopGame();playing=false;b.disabled=true;b.textContent="Finished!";document.getElementById("status").textContent="Final score: "+count+" clicks!"}},1000);
+ }else count++;
+ };
+ content.append(b);
+}
+</script>
+</body>
+</html>
